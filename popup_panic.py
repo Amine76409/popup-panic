@@ -5,6 +5,7 @@ import tkinter as tk
 MAX_POPUPS = 50          # SÉCURITÉ : jamais plus de pop-up que ça
 SPAWN_MS = 350           # vitesse à laquelle le nombre double
 FLEE_DISTANCE = 70       # distance (pixels) à laquelle la pop-up fuit la souris
+SECRET_CODE = "stop"     # mot de passe à taper pour tout fermer
 
 TITLES = ["⚠ SYSTEM ALERT", "ACCESS DENIED", "VIRUS DETECTED", "WARNING.exe",
           "C:\\> HACKED", "ERROR 0xDEAD", "root@localhost", "DO NOT CLOSE"]
@@ -19,8 +20,10 @@ class PopupApp:
         self.root = tk.Tk()
         self.root.withdraw()                 # fenêtre chef d'orchestre, cachée
         self.popups = []
+        self.typed = ""
 
-        # --- Sortie de secours ---
+        # --- Sorties de secours ---
+        self.root.bind_all("<Key>", self.on_key)        # mot de passe (fenêtre active)
         self.root.bind_all("<Escape>", lambda e: self.quit())
 
         self.sw = self.root.winfo_screenwidth()
@@ -30,6 +33,11 @@ class PopupApp:
         self.root.mainloop()
 
     # ---------- Sorties ----------
+    def on_key(self, event):
+        self.typed = (self.typed + event.char)[-len(SECRET_CODE):]
+        if self.typed.lower() == SECRET_CODE:
+            self.quit()
+
     def quit(self):
         self.root.destroy()
 
