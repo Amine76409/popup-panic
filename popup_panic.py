@@ -45,6 +45,7 @@ class PopupApp:
         self.sw = self.root.winfo_screenwidth()
         self.sh = self.root.winfo_screenheight()
 
+        print("[DEMO] Popup Panic lancé — ceci est une démonstration sans danger.")
         self.spawn()
         self.root.mainloop()
 
@@ -65,6 +66,16 @@ class PopupApp:
     def quit(self):
         if HAS_KEYBOARD:
             keyboard.unhook_all()
+        # Message pédagogique de fin
+        print("\n" + "=" * 55)
+        print("  FIN DE LA DÉMO — ce que tu viens de voir :")
+        print("  - un simple fichier .py peut envahir ton écran ;")
+        print("  - un VRAI malware, lui, ne te laisserait AUCUNE sortie.")
+        print("  Comment se protéger :")
+        print("  - n'exécute jamais un fichier dont tu ne connais pas la source ;")
+        print("  - méfie-toi des .exe/.py reçus par mail ou téléchargés ;")
+        print("  - garde un antivirus et des sauvegardes à jour.")
+        print("=" * 55)
         self.root.destroy()
 
     # ---------- Les pop-up ----------
