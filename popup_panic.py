@@ -1,4 +1,12 @@
+import random
 import tkinter as tk
+
+TITLES = ["⚠ SYSTEM ALERT", "ACCESS DENIED", "VIRUS DETECTED", "WARNING.exe",
+          "C:\\> HACKED", "ERROR 0xDEAD", "root@localhost", "DO NOT CLOSE"]
+LINES = ["Unauthorized access detected...", "Encrypting files... 13%",
+         "Your cursor is mine now.", "Tracking location...",
+         "Connection established.", "lol tu peux pas me fermer",
+         "Downloading more popups...", "Access to webcam... (non lol)"]
 
 
 class PopupApp:
@@ -22,15 +30,15 @@ class PopupApp:
         win = tk.Toplevel(self.root)
         win.configure(bg="#120000")
         win.geometry("300x150")
-        win.title("SYSTEM ALERT")
+        win.title(random.choice(TITLES))
 
         frame = tk.Frame(win, bg="#ff1a1a", padx=2, pady=2)
         frame.pack(fill="both", expand=True)
         inner = tk.Frame(frame, bg="#120000")
         inner.pack(fill="both", expand=True)
-        tk.Label(inner, text="SYSTEM ALERT", fg="#ff3b3b", bg="#120000",
+        tk.Label(inner, text=random.choice(TITLES), fg="#ff3b3b", bg="#120000",
                  font=("Consolas", 13, "bold")).pack(pady=(12, 4))
-        tk.Label(inner, text="Unauthorized access detected...", fg="#ff9a9a", bg="#120000",
+        tk.Label(inner, text=random.choice(LINES), fg="#ff9a9a", bg="#120000",
                  font=("Consolas", 10)).pack()
 
         win.protocol("WM_DELETE_WINDOW", self.quit)
