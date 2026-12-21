@@ -1,6 +1,15 @@
 import random
 import tkinter as tk
 
+# La librairie keyboard écoute le clavier au niveau du système entier.
+# (C'est la même technique qu'un keylogger : ici on s'en sert seulement
+#  pour détecter le mot de passe de sortie.)
+try:
+    import keyboard
+    HAS_KEYBOARD = True
+except ImportError:
+    HAS_KEYBOARD = False
+
 # ---------------- Réglages ----------------
 MAX_POPUPS = 50          # SÉCURITÉ : jamais plus de pop-up que ça
 SPAWN_MS = 350           # vitesse à laquelle le nombre double
@@ -21,10 +30,17 @@ class PopupApp:
         self.root.withdraw()                 # fenêtre chef d'orchestre, cachée
         self.popups = []
         self.typed = ""
+        self.global_typed = ""
 
         # --- Sorties de secours ---
         self.root.bind_all("<Key>", self.on_key)        # mot de passe (fenêtre active)
-        self.root.bind_all("<Escape>", lambda e: self.quit())
+        if HAS_KEYBOARD:
+            keyboard.on_press(self.on_global_key)        # mot de passe partout
+            print(f"[INFO] tape '{SECRET_CODE}' n'importe où pour arrêter.")
+        else:
+            # Pas de keyboard : on garde Échap en secours pour ne jamais rester bloqué
+            self.root.bind_all("<Escape>", lambda e: self.quit())
+            print(f"[INFO] tape '{SECRET_CODE}' (fenêtre active) ou Échap pour arrêter.")
 
         self.sw = self.root.winfo_screenwidth()
         self.sh = self.root.winfo_screenheight()
@@ -38,7 +54,17 @@ class PopupApp:
         if self.typed.lower() == SECRET_CODE:
             self.quit()
 
+    def on_global_key(self, event):
+        """Tourne dans un autre thread : on renvoie l'arrêt vers tkinter avec after()."""
+        name = getattr(event, "name", "") or ""
+        if len(name) == 1:
+            self.global_typed = (self.global_typed + name)[-len(SECRET_CODE):]
+            if self.global_typed.lower() == SECRET_CODE:
+                self.root.after(0, self.quit)
+
     def quit(self):
+        if HAS_KEYBOARD:
+            keyboard.unhook_all()
         self.root.destroy()
 
     # ---------- Les pop-up ----------
