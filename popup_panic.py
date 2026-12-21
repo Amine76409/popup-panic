@@ -3,6 +3,7 @@ import tkinter as tk
 
 # ---------------- Réglages ----------------
 MAX_POPUPS = 50          # SÉCURITÉ : jamais plus de pop-up que ça
+SPAWN_MS = 350           # vitesse à laquelle le nombre double
 
 TITLES = ["⚠ SYSTEM ALERT", "ACCESS DENIED", "VIRUS DETECTED", "WARNING.exe",
           "C:\\> HACKED", "ERROR 0xDEAD", "root@localhost", "DO NOT CLOSE"]
@@ -24,7 +25,7 @@ class PopupApp:
         self.sw = self.root.winfo_screenwidth()
         self.sh = self.root.winfo_screenheight()
 
-        self.make_popup()
+        self.spawn()
         self.root.mainloop()
 
     # ---------- Sorties ----------
@@ -32,6 +33,15 @@ class PopupApp:
         self.root.destroy()
 
     # ---------- Les pop-up ----------
+    def spawn(self):
+        """Double le nombre de pop-up à chaque tour, jusqu'au maximum."""
+        current = len(self.popups)
+        target = min(MAX_POPUPS, max(1, current * 2))    # 1, 2, 4, 8, 16... plafonné
+        for _ in range(target - current):
+            self.make_popup()
+        if current < MAX_POPUPS:
+            self.root.after(SPAWN_MS, self.spawn)         # on continue tant qu'on peut
+
     def make_popup(self):
         if len(self.popups) >= MAX_POPUPS:
             return
