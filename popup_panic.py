@@ -4,6 +4,7 @@ import tkinter as tk
 # ---------------- Réglages ----------------
 MAX_POPUPS = 50          # SÉCURITÉ : jamais plus de pop-up que ça
 SPAWN_MS = 350           # vitesse à laquelle le nombre double
+FLEE_DISTANCE = 70       # distance (pixels) à laquelle la pop-up fuit la souris
 
 TITLES = ["⚠ SYSTEM ALERT", "ACCESS DENIED", "VIRUS DETECTED", "WARNING.exe",
           "C:\\> HACKED", "ERROR 0xDEAD", "root@localhost", "DO NOT CLOSE"]
@@ -68,7 +69,16 @@ class PopupApp:
 
         # Fermer avec la croix en rouvre une autre (dans la limite du maximum)
         win.protocol("WM_DELETE_WINDOW", lambda: self.close_one(win, reopen=True))
+        win.bind("<Motion>", lambda e, wd=win: self.flee(e, wd))
         self.popups.append(win)
+
+    def flee(self, event, win):
+        cx = win.winfo_rootx() + win.winfo_width() / 2
+        cy = win.winfo_rooty() + win.winfo_height() / 2
+        if abs(event.x_root - cx) < FLEE_DISTANCE and abs(event.y_root - cy) < FLEE_DISTANCE:
+            x = random.randint(0, max(self.sw - win.winfo_width(), 1))
+            y = random.randint(0, max(self.sh - win.winfo_height(), 1))
+            win.geometry(f"+{x}+{y}")
 
     def close_one(self, win, reopen=False):
         if win in self.popups:
