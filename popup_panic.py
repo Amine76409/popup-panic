@@ -20,10 +20,18 @@ class PopupApp:
     # ---------- Les pop-up ----------
     def make_popup(self):
         win = tk.Toplevel(self.root)
+        win.configure(bg="#120000")
         win.geometry("300x150")
         win.title("SYSTEM ALERT")
-        tk.Label(win, text="SYSTEM ALERT").pack(pady=(12, 4))
-        tk.Label(win, text="Unauthorized access detected...").pack()
+
+        frame = tk.Frame(win, bg="#ff1a1a", padx=2, pady=2)
+        frame.pack(fill="both", expand=True)
+        inner = tk.Frame(frame, bg="#120000")
+        inner.pack(fill="both", expand=True)
+        tk.Label(inner, text="SYSTEM ALERT", fg="#ff3b3b", bg="#120000",
+                 font=("Consolas", 13, "bold")).pack(pady=(12, 4))
+        tk.Label(inner, text="Unauthorized access detected...", fg="#ff9a9a", bg="#120000",
+                 font=("Consolas", 10)).pack()
 
         win.protocol("WM_DELETE_WINDOW", self.quit)
         self.popups.append(win)
