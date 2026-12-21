@@ -18,6 +18,9 @@ class PopupApp:
         # --- Sortie de secours ---
         self.root.bind_all("<Escape>", lambda e: self.quit())
 
+        self.sw = self.root.winfo_screenwidth()
+        self.sh = self.root.winfo_screenheight()
+
         self.make_popup()
         self.root.mainloop()
 
@@ -29,7 +32,12 @@ class PopupApp:
     def make_popup(self):
         win = tk.Toplevel(self.root)
         win.configure(bg="#120000")
-        win.geometry("300x150")
+        win.attributes("-topmost", True)
+
+        w, h = 300, 150
+        x = random.randint(0, max(self.sw - w, 1))
+        y = random.randint(0, max(self.sh - h, 1))
+        win.geometry(f"{w}x{h}+{x}+{y}")
         win.title(random.choice(TITLES))
 
         frame = tk.Frame(win, bg="#ff1a1a", padx=2, pady=2)
