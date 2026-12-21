@@ -63,9 +63,19 @@ class PopupApp:
                  font=("Consolas", 13, "bold")).pack(pady=(12, 4))
         tk.Label(inner, text=random.choice(LINES), fg="#ff9a9a", bg="#120000",
                  font=("Consolas", 10)).pack()
+        tk.Button(inner, text="OK", bg="#ff1a1a", fg="white", relief="flat",
+                  width=10, command=lambda: self.close_one(win)).pack(pady=10)
 
-        win.protocol("WM_DELETE_WINDOW", self.quit)
+        # Fermer avec la croix en rouvre une autre (dans la limite du maximum)
+        win.protocol("WM_DELETE_WINDOW", lambda: self.close_one(win, reopen=True))
         self.popups.append(win)
+
+    def close_one(self, win, reopen=False):
+        if win in self.popups:
+            self.popups.remove(win)
+        win.destroy()
+        if reopen and len(self.popups) < MAX_POPUPS:
+            self.make_popup()
 
 
 if __name__ == "__main__":
