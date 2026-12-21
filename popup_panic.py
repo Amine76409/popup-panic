@@ -1,6 +1,9 @@
 import random
 import tkinter as tk
 
+# ---------------- Réglages ----------------
+MAX_POPUPS = 50          # SÉCURITÉ : jamais plus de pop-up que ça
+
 TITLES = ["⚠ SYSTEM ALERT", "ACCESS DENIED", "VIRUS DETECTED", "WARNING.exe",
           "C:\\> HACKED", "ERROR 0xDEAD", "root@localhost", "DO NOT CLOSE"]
 LINES = ["Unauthorized access detected...", "Encrypting files... 13%",
@@ -30,6 +33,8 @@ class PopupApp:
 
     # ---------- Les pop-up ----------
     def make_popup(self):
+        if len(self.popups) >= MAX_POPUPS:
+            return
         win = tk.Toplevel(self.root)
         win.configure(bg="#120000")
         win.attributes("-topmost", True)
