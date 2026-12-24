@@ -65,3 +65,35 @@ class Galaxie(Figure):
         a = i % 3 * 2 * math.pi / 3 + r * 4 - t * (1.6 - r)
         return (self.milieu[0] + math.cos(a) * r * self.rayon * 1.9,
                 self.milieu[1] + math.sin(a) * r * self.rayon * 1.1)
+
+
+LETTRES = {
+    "S": ("###", "#..", "###", "..#", "###"),
+    "T": ("###", ".#.", ".#.", ".#.", ".#."),
+    "O": ("###", "#.#", "#.#", "#.#", "###"),
+    "P": ("###", "#.#", "###", "#..", "#.."),
+}
+
+
+def pixels(mot):
+    """Les cases à remplir pour écrire un mot : une fenêtre par case."""
+    return [(k * 4 + c, l) for k, lettre in enumerate(mot)
+            for l, ligne in enumerate(LETTRES[lettre]) for c, case in enumerate(ligne) if case == "#"]
+
+
+class MotDePasse(Figure):
+    """Les fenêtres écrivent STOP : c'est la solution !"""
+    nom = "S.T.O.P"
+    duree = 9
+
+    def commencer(self):
+        self.cases = pixels("STOP")
+
+    def point(self, i, n, t):
+        if i >= len(self.cases):                 # celles en trop tournent autour
+            a = i * 0.6 + t
+            return self.milieu[0] + math.cos(a) * self.app.sw * 0.47, self.milieu[1] + math.sin(a) * self.app.sh * 0.46
+        c, l = self.cases[i]
+        pas_x, pas_y = self.app.sw * 0.86 / 15, min(self.app.sh * 0.7 / 5, 110)
+        saut = max(0, math.sin(t * 4 - c * 0.35)) ** 4 * 26
+        return self.milieu[0] + (c - 7) * pas_x, self.milieu[1] + (l - 2) * pas_y - saut

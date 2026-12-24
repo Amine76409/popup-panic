@@ -1,7 +1,7 @@
 """Le spectacle : la liste des scènes, dans l'ordre."""
 
 from scenes.chaos import Invasion, Rebonds, Serpent, Avalanche
-from scenes.figures import Cercle, Vague, Coeur, Galaxie
+from scenes.figures import Cercle, Vague, Coeur, Galaxie, MotDePasse
 from scenes.volumes import Sphere, ADN
 
 SCENES = [
@@ -15,4 +15,5 @@ SCENES = [
     ADN,
     Serpent,
     Avalanche,
+    MotDePasse,
 ]
