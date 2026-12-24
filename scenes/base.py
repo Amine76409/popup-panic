@@ -25,6 +25,7 @@ class Scene:
 
     def toucher(self, popup):
         """On a cliqué dans une pop-up, ou sur sa croix."""
+        self.app.sons.jouer("pop")
         self.app.enlever(popup)
         self.app.ajouter()                       # une autre arrive à sa place
 

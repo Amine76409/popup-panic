@@ -115,4 +115,6 @@ class Explosion(Scene):
                     a, v = random.uniform(0, 2 * math.pi), random.uniform(1500, 3800)
                     p.vx, p.vy = math.cos(a) * v, math.sin(a) * v
                 self.glisser(p, dt, frein=0.9, rebond=0.8)
-        self.explose = self.age >= 2.5
+        if self.age >= 2.5 and not self.explose:
+            self.explose = True
+            self.app.sons.jouer("boum")

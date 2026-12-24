@@ -57,6 +57,7 @@ class Chasse(Scene):
             a = random.uniform(0, 2 * math.pi)
             popup.vx, popup.vy = math.cos(a) * 420, math.sin(a) * 420
             self.score += 50
+            self.app.sons.jouer("touche")
             return
         # Deux clics rapides à la suite : les points sont multipliés
         self.combo = self.combo + 1 if self.age - self.dernier < 1.2 else 1
@@ -65,6 +66,7 @@ class Chasse(Scene):
         self.score += 1000 if popup is self.boss else 100 * self.combo
         self.app.score = self.score
         self.app.detruites += 1
+        self.app.sons.jouer("gagne" if popup is self.boss else "pop")
         self.app.enlever(popup)
 
     def info(self):

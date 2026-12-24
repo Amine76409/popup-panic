@@ -32,6 +32,7 @@ from popup import Popup
 from rapport import afficher_console
 from reglages import FPS, GRANDE, MAX_POPUPS, PETITE
 from scenes import SCENES
+from sons import Sons
 from sortie import Sortie
 
 
@@ -49,6 +50,7 @@ class PopupApp:
         self.panneau = Panneau(self)
         self.t = time.perf_counter()
         self.images = 0
+        self.sons = Sons()
         self.numero = -1
         self.score = 0
         self.gagne = False
@@ -91,6 +93,7 @@ class PopupApp:
         if self.numero >= len(SCENES):
             self.sortie.demander()               # le spectacle est fini
             return
+        self.sons.jouer("scene")
         self.scene = SCENES[self.numero](self)
         for p in self.popups:
             p.but_w, p.but_h = PETITE if self.scene.petites else GRANDE
