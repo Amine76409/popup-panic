@@ -3,7 +3,7 @@
 FPS = 60                 # images par seconde
 MAX_POPUPS = 50          # SÉCURITÉ : jamais plus de pop-up que ça
 SPAWN_MS = 350           # vitesse à laquelle le nombre double
-FLEE_DISTANCE = 70       # distance (pixels) à laquelle la pop-up fuit la souris
+FLEE_DISTANCE = 260      # distance (pixels) à laquelle la pop-up fuit la souris
 SECRET_CODE = "stop"     # mot de passe à taper pour tout fermer
 
 TITLES = ["⚠ SYSTEM ALERT", "ACCESS DENIED", "VIRUS DETECTED", "WARNING.exe",

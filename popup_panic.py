@@ -23,13 +23,14 @@ Lancer :  python popup_panic.py
 Projet perso / portfolio cyber — démonstration d'automatisation d'interface.
 """
 
+import math
 import random
 import time
 import tkinter as tk
 
 from popup import Popup
 from rapport import afficher_console
-from reglages import FPS, MAX_POPUPS, SPAWN_MS
+from reglages import FLEE_DISTANCE, FPS, MAX_POPUPS, SPAWN_MS
 from sortie import Sortie
 
 
@@ -65,7 +66,15 @@ class PopupApp:
 
     def bouger(self, dt):
         """Les pop-up glissent, et rebondissent sur les bords de l'écran."""
+        sx, sy = self.root.winfo_pointerxy()
         for p in self.popups:
+            # La souris repousse les pop-up, comme deux aimants
+            dx, dy = p.x - sx, p.y - sy
+            distance = math.hypot(dx, dy) or 1
+            if distance < FLEE_DISTANCE:
+                force = (1 - distance / FLEE_DISTANCE) * 9000 * dt
+                p.vx += dx / distance * force
+                p.vy += dy / distance * force
             p.x += p.vx * dt
             p.y += p.vy * dt
             if not p.w / 2 < p.x < self.sw - p.w / 2:
