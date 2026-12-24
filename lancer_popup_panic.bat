@@ -35,7 +35,7 @@ echo   POPUP PANIC - demo sans danger
 echo   Pour tout arreter : tape  stop
 echo ==========================================
 echo.
-%PY% popup_panic.py
+%PY% popup_panic.py %*
 
 rem 4) On garde la fenetre ouverte pour lire le message de fin
 echo.

@@ -2,25 +2,16 @@
 Popup Panic — démonstration pédagogique (initiation aux dangers d'internet).
 
 But : montrer, de façon spectaculaire mais SANS DANGER, ce que fait un
-fichier piégé qui ouvre plein de pop-up :
-  - les pop-up doublent à chaque ouverture et remplissent vite l'écran,
-  - elles fuient la souris,
-  - de fausses alertes "VIRUS DETECTED" s'affichent.
+fichier piégé qui ouvre plein de pop-up. Puis se défendre, et apprendre.
 
 Pourquoi c'est une démo responsable (et pas un vrai malware) :
   >>> il y a un nombre MAXIMUM de pop-up (MAX_POPUPS) : le PC ne gèle jamais.
-  >>> il y a toujours une sortie : le mot de passe "stop".
+  >>> il y a toujours une sortie : le mot de passe "stop", et un vrai bouton.
+  >>> elle s'arrête toute seule après 4 minutes (DUREE_MAX).
+  >>> elle ne lit et n'envoie rien : tous les messages sont inventés.
 
-Sortie :
-  - tape le mot de passe "stop" (partout si la librairie keyboard est installée,
-    sinon quand une fenêtre du programme est active) ;
-  - Échap reste en secours UNIQUEMENT si keyboard n'est pas installé.
-
-Pour taper "stop" depuis n'importe où :  pip install keyboard
-
-Lancer :  python popup_panic.py
-
-Projet perso / portfolio cyber — démonstration d'automatisation d'interface.
+Lancer  :  python popup_panic.py
+Options :  python popup_panic.py --help
 """
 
 import random
