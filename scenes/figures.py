@@ -28,3 +28,16 @@ class Cercle(Figure):
         a = i / n * 2 * math.pi * (1 if dehors else 3) + t * (0.7 if dehors else -1.4)
         r = self.rayon * (1.05 if dehors else 0.45) * (1 + 0.08 * math.sin(t * 3))
         return self.milieu[0] + math.cos(a) * r * 1.35, self.milieu[1] + math.sin(a) * r
+
+
+class Vague(Figure):
+    """Un tapis de fenêtres qui ondule."""
+    nom = "Vague"
+
+    def point(self, i, n, t):
+        colonnes = 10
+        c, l = i % colonnes, i // colonnes
+        lignes = max(1, math.ceil(n / colonnes))
+        x = (c + 0.5) / colonnes * self.app.sw
+        y = self.milieu[1] + (l - (lignes - 1) / 2) * 105
+        return x, y + math.sin(c * 0.7 - t * 3.2 + l * 0.4) * self.rayon * 0.32
