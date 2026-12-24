@@ -24,11 +24,12 @@ Projet perso / portfolio cyber — démonstration d'automatisation d'interface.
 """
 
 import random
+import time
 import tkinter as tk
 
 from popup import Popup
 from rapport import afficher_console
-from reglages import MAX_POPUPS, SPAWN_MS
+from reglages import FPS, MAX_POPUPS, SPAWN_MS
 from sortie import Sortie
 
 
@@ -42,17 +43,39 @@ class PopupApp:
         self.sh = self.root.winfo_screenheight()
 
         print("[DEMO] Popup Panic lancé — ceci est une démonstration sans danger.")
-        self.surveiller()
+        self.t = time.perf_counter()
+        self.tick()
         self.spawn()
         self.root.mainloop()
 
     # ---------- Sortie ----------
-    def surveiller(self):
-        """Regarde 20 fois par seconde si on a tapé le mot de passe."""
+    def tick(self):
+        """Le cœur du programme : 60 fois par seconde."""
         if self.sortie.demandee:
             self.quit()
-        else:
-            self.root.after(50, self.surveiller)
+            return
+        debut = time.perf_counter()
+        dt = min(debut - self.t, 0.05)
+        self.t = debut
+        self.bouger(dt)
+        for popup in self.popups:
+            popup.placer()
+        passe = time.perf_counter() - debut
+        self.root.after(max(1, round((1 / FPS - passe) * 1000)), self.tick)
+
+    def bouger(self, dt):
+        """Les pop-up glissent, et rebondissent sur les bords de l'écran."""
+        for p in self.popups:
+            p.x += p.vx * dt
+            p.y += p.vy * dt
+            if not p.w / 2 < p.x < self.sw - p.w / 2:
+                p.x = min(max(p.x, p.w / 2), self.sw - p.w / 2)
+                p.vx = -p.vx
+            if not p.h / 2 < p.y < self.sh - p.h / 2:
+                p.y = min(max(p.y, p.h / 2), self.sh - p.h / 2)
+                p.vy = -p.vy
+            p.vx *= 1 - 1.5 * dt
+            p.vy *= 1 - 1.5 * dt
 
     def quit(self):
         self.sortie.arreter()

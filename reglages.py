@@ -1,5 +1,6 @@
 """Tous les réglages de la démo, au même endroit."""
 
+FPS = 60                 # images par seconde
 MAX_POPUPS = 50          # SÉCURITÉ : jamais plus de pop-up que ça
 SPAWN_MS = 350           # vitesse à laquelle le nombre double
 FLEE_DISTANCE = 70       # distance (pixels) à laquelle la pop-up fuit la souris
