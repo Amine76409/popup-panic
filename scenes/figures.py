@@ -1,0 +1,30 @@
+"""Les figures : 50 fenêtres qui dessinent ensemble."""
+
+import math
+
+from scenes.base import Scene
+
+
+class Figure(Scene):
+    """Une figure = une fonction qui dit où va la pop-up numéro i."""
+    petites = True
+
+    def point(self, i, n, t):
+        raise NotImplementedError
+
+    def bouger(self, dt):
+        n = len(self.app.popups)
+        for i, p in enumerate(self.app.popups):
+            x, y = self.point(i, n, self.age)
+            self.viser(p, x, y, dt)
+
+
+class Cercle(Figure):
+    """Deux anneaux qui tournent dans des sens opposés."""
+    nom = "Portail"
+
+    def point(self, i, n, t):
+        dehors = i % 3 != 0
+        a = i / n * 2 * math.pi * (1 if dehors else 3) + t * (0.7 if dehors else -1.4)
+        r = self.rayon * (1.05 if dehors else 0.45) * (1 + 0.08 * math.sin(t * 3))
+        return self.milieu[0] + math.cos(a) * r * 1.35, self.milieu[1] + math.sin(a) * r
