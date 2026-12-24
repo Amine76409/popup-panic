@@ -29,8 +29,21 @@ class Contenu:
         toile.create_text(w / 2, h * 0.68, text=self.ligne, fill=CLAIR, font=("Consolas", 9))
 
 
+class Chargement(Contenu):
+    """Une barre qui se remplit... et qui recule à 99 %."""
+
+    def grand(self, toile, w, h, age):
+        p = age * 0.16 % 1.25
+        p = p if p < 0.99 else max(0.07, 0.99 - (p - 0.99) * 4)
+        toile.create_text(w / 2, h * 0.25, text="Installation de 9 999 pop-up", fill=ROUGE, font=("Consolas", 10, "bold"))
+        toile.create_rectangle(16, h * 0.45, w - 16, h * 0.65, outline=ROUGE)
+        toile.create_rectangle(18, h * 0.45 + 2, 18 + (w - 36) * p, h * 0.65 - 2, fill=ROUGE, width=0)
+        toile.create_text(w / 2, h * 0.83, text=f"{p * 100:.0f} %", fill=CLAIR, font=("Consolas", 10))
+
+
 CONTENUS = [
     Contenu,
+    Chargement,
 ]
 
 
