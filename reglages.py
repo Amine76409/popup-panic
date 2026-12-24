@@ -3,6 +3,8 @@
 FPS = 60                 # images par seconde
 MAX_POPUPS = 50          # SÉCURITÉ : jamais plus de pop-up que ça
 SPAWN_MS = 350           # vitesse à laquelle le nombre double
+GRANDE = (270, 130)      # taille normale d'une pop-up
+PETITE = (104, 72)       # taille quand elles forment une figure
 FLEE_DISTANCE = 260      # distance (pixels) à laquelle la pop-up fuit la souris
 SECRET_CODE = "stop"     # mot de passe à taper pour tout fermer
 

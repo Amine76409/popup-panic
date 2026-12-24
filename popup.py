@@ -3,39 +3,59 @@
 import random
 import tkinter as tk
 
-from reglages import LINES, TITLES
+from contenus import au_hasard
+from reglages import GRANDE, TITLES
+
+ROUGE, NOIR = "#ff1a1a", "#120000"
 
 
 class Popup:
-    def __init__(self, app, x, y, w=300, h=150):
+    def __init__(self, app, x, y):
         self.app = app
         self.x, self.y = x, y                 # le centre de la fenêtre
         self.vx = self.vy = 0.0
-        self.w, self.h = w, h
+        self.w, self.h = 40.0, 24.0           # elle naît toute petite
+        self.but_w, self.but_h = GRANDE
         self.place = None                     # dernière position envoyée à Windows
+        self.contenu = au_hasard()
+        self.hasard = random.random()
+
         self.win = tk.Toplevel(app.root)
-        self.win.configure(bg="#120000")
+        self.win.overrideredirect(True)       # on dessine nous-mêmes la barre du haut
         self.win.attributes("-topmost", True)
-        self.win.title(random.choice(TITLES))
-        self.remplir()
-        self.win.protocol("WM_DELETE_WINDOW", self.croix)
+        self.win.configure(bg=ROUGE)
+        barre = tk.Frame(self.win, bg=ROUGE, height=20)
+        barre.pack(fill="x", padx=2, pady=(1, 0))
+        barre.pack_propagate(False)
+        croix = tk.Label(barre, text=" ✕ ", bg=ROUGE, fg="white", font=("Consolas", 10, "bold"))
+        croix.pack(side="right")
+        croix.bind("<Button-1>", lambda e: self.croix())
+        tk.Label(barre, text=random.choice(TITLES), bg=ROUGE, fg="white",
+                 font=("Consolas", 9, "bold")).pack(side="left")
+        self.toile = tk.Canvas(self.win, bg=NOIR, bd=0, highlightthickness=0)
+        self.toile.pack(fill="both", expand=True, padx=2, pady=(0, 2))
+        self.toile.bind("<Button-1>", lambda e: self.clic())
+        self.win.protocol("WM_DELETE_WINDOW", self.croix)      # Alt+F4
         self.placer()
 
-    def remplir(self):
-        frame = tk.Frame(self.win, bg="#ff1a1a", padx=2, pady=2)
-        frame.pack(fill="both", expand=True)
-        inner = tk.Frame(frame, bg="#120000")
-        inner.pack(fill="both", expand=True)
-        tk.Label(inner, text=random.choice(TITLES), fg="#ff3b3b", bg="#120000",
-                 font=("Consolas", 13, "bold")).pack(pady=(12, 4))
-        tk.Label(inner, text=random.choice(LINES), fg="#ff9a9a", bg="#120000",
-                 font=("Consolas", 10)).pack()
-        tk.Button(inner, text="OK", bg="#ff1a1a", fg="white", relief="flat",
-                  width=10, command=self.croix).pack(pady=10)
+    def dessiner(self, t):
+        """Redessine l'intérieur (quelques fois par seconde, ça suffit)."""
+        self.toile.delete("all")
+        self.contenu.dessiner(self.toile, self.w - 4, self.h - 24, t)
 
     def croix(self):
         """On a voulu la fermer : une autre arrive à sa place."""
         self.app.fermee(self)
+
+    def clic(self):
+        """Un clic dedans : elle prend le clavier, pour que le mot de passe marche."""
+        self.win.focus_force()
+
+    def grandir(self, dt):
+        """La taille change en douceur."""
+        part = min(1, dt * 7)
+        self.w += (self.but_w - self.w) * part
+        self.h += (self.but_h - self.h) * part
 
     def placer(self):
         """Envoie la position à Windows, seulement si elle a changé."""

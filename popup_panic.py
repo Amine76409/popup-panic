@@ -45,6 +45,7 @@ class PopupApp:
 
         print("[DEMO] Popup Panic lancé — ceci est une démonstration sans danger.")
         self.t = time.perf_counter()
+        self.images = 0
         self.tick()
         self.spawn()
         self.root.mainloop()
@@ -59,8 +60,13 @@ class PopupApp:
         dt = min(debut - self.t, 0.05)
         self.t = debut
         self.bouger(dt)
-        for popup in self.popups:
+        for i, popup in enumerate(self.popups):
+            popup.grandir(dt)
             popup.placer()
+            # L'intérieur est redessiné une image sur 8, chacune son tour
+            if (self.images + i) % 8 == 0:
+                popup.dessiner(debut)
+        self.images += 1
         passe = time.perf_counter() - debut
         self.root.after(max(1, round((1 / FPS - passe) * 1000)), self.tick)
 
