@@ -41,3 +41,16 @@ class Vague(Figure):
         x = (c + 0.5) / colonnes * self.app.sw
         y = self.milieu[1] + (l - (lignes - 1) / 2) * 105
         return x, y + math.sin(c * 0.7 - t * 3.2 + l * 0.4) * self.rayon * 0.32
+
+
+class Coeur(Figure):
+    """Un cœur qui bat."""
+    nom = "Cœur"
+
+    def point(self, i, n, t):
+        a = i / n * 2 * math.pi + t * 0.25
+        x = 16 * math.sin(a) ** 3
+        y = 13 * math.cos(a) - 5 * math.cos(2 * a) - 2 * math.cos(3 * a) - math.cos(4 * a)
+        battement = 1 + 0.16 * math.exp(-((t * 1.2) % 1) * 5)
+        k = self.rayon / 15.5 * battement
+        return self.milieu[0] + x * k * 1.25, self.milieu[1] - y * k
