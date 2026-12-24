@@ -1,5 +1,6 @@
 """Ce qu'il y a dans les pop-up. Chaque classe sait se dessiner."""
 
+import math
 import random
 
 from reglages import LINES, TITLES
@@ -56,10 +57,35 @@ class Terminal(Contenu):
         toile.create_text(8, 4, anchor="nw", text="\n".join(visibles) + curseur, fill="#59ff8a", font=("Consolas", 9))
 
 
+class Radar(Contenu):
+    """Un radar qui cherche... la souris."""
+
+    def __init__(self):
+        super().__init__()
+        self.points = [(random.random(), random.uniform(0.2, 0.95)) for _ in range(5)]
+
+    def grand(self, toile, w, h, age):
+        cx, cy, r = h * 0.55, h / 2, h * 0.42
+        for k in (1, 0.66, 0.33):
+            toile.create_oval(cx - r * k, cy - r * k, cx + r * k, cy + r * k, outline="#5c1010")
+        angle = age * 120 % 360
+        toile.create_arc(cx - r, cy - r, cx + r, cy + r, start=-angle, extent=45, fill="#7a1414", outline="")
+        for a, d in self.points:
+            depuis = (angle - a * 360) % 360
+            if depuis < 200:                       # le point brille quand le radar passe
+                x, y = cx + math.cos(a * 2 * math.pi) * d * r, cy + math.sin(a * 2 * math.pi) * d * r
+                taille = 4 * (1 - depuis / 200) + 1
+                toile.create_oval(x - taille, y - taille, x + taille, y + taille, fill=ROUGE, width=0)
+        toile.create_text(w * 0.72, h * 0.4, text="SOURIS\nREPÉRÉE", fill=ROUGE, justify="center",
+                          font=("Consolas", 11, "bold"))
+        toile.create_text(w * 0.72, h * 0.75, text=f"{random.randint(1, 999)} px", fill=CLAIR, font=("Consolas", 9))
+
+
 CONTENUS = [
     Contenu,
     Chargement,
     Terminal,
+    Radar,
 ]
 
 
