@@ -26,8 +26,9 @@ Projet perso / portfolio cyber — démonstration d'automatisation d'interface.
 import random
 import tkinter as tk
 
+from popup import Popup
 from rapport import afficher_console
-from reglages import FLEE_DISTANCE, LINES, MAX_POPUPS, SPAWN_MS, TITLES
+from reglages import MAX_POPUPS, SPAWN_MS
 from sortie import Sortie
 
 
@@ -64,53 +65,19 @@ class PopupApp:
         current = len(self.popups)
         target = min(MAX_POPUPS, max(1, current * 2))    # 1, 2, 4, 8, 16... plafonné
         for _ in range(target - current):
-            self.make_popup()
-        if current < MAX_POPUPS:
-            self.root.after(SPAWN_MS, self.spawn)         # on continue tant qu'on peut
+            self.ajouter()
+        if len(self.popups) < MAX_POPUPS:
+            self.root.after(SPAWN_MS, self.spawn)
 
-    def make_popup(self):
-        if len(self.popups) >= MAX_POPUPS:
-            return
-        win = tk.Toplevel(self.root)
-        win.configure(bg="#120000")
-        win.attributes("-topmost", True)
+    def ajouter(self):
+        """La seule façon de créer une pop-up : le maximum est vérifié ici."""
+        if len(self.popups) < MAX_POPUPS:
+            self.popups.append(Popup(self, random.uniform(150, self.sw - 150), random.uniform(80, self.sh - 80)))
 
-        w, h = 300, 150
-        x = random.randint(0, max(self.sw - w, 1))
-        y = random.randint(0, max(self.sh - h, 1))
-        win.geometry(f"{w}x{h}+{x}+{y}")
-        win.title(random.choice(TITLES))
-
-        frame = tk.Frame(win, bg="#ff1a1a", padx=2, pady=2)
-        frame.pack(fill="both", expand=True)
-        inner = tk.Frame(frame, bg="#120000")
-        inner.pack(fill="both", expand=True)
-        tk.Label(inner, text=random.choice(TITLES), fg="#ff3b3b", bg="#120000",
-                 font=("Consolas", 13, "bold")).pack(pady=(12, 4))
-        tk.Label(inner, text=random.choice(LINES), fg="#ff9a9a", bg="#120000",
-                 font=("Consolas", 10)).pack()
-        tk.Button(inner, text="OK", bg="#ff1a1a", fg="white", relief="flat",
-                  width=10, command=lambda: self.close_one(win)).pack(pady=10)
-
-        # Fermer avec la croix en rouvre une autre (dans la limite du maximum)
-        win.protocol("WM_DELETE_WINDOW", lambda: self.close_one(win, reopen=True))
-        win.bind("<Motion>", lambda e, wd=win: self.flee(e, wd))
-        self.popups.append(win)
-
-    def flee(self, event, win):
-        cx = win.winfo_rootx() + win.winfo_width() / 2
-        cy = win.winfo_rooty() + win.winfo_height() / 2
-        if abs(event.x_root - cx) < FLEE_DISTANCE and abs(event.y_root - cy) < FLEE_DISTANCE:
-            x = random.randint(0, max(self.sw - win.winfo_width(), 1))
-            y = random.randint(0, max(self.sh - win.winfo_height(), 1))
-            win.geometry(f"+{x}+{y}")
-
-    def close_one(self, win, reopen=False):
-        if win in self.popups:
-            self.popups.remove(win)
-        win.destroy()
-        if reopen and len(self.popups) < MAX_POPUPS:
-            self.make_popup()
+    def fermee(self, popup):
+        self.popups.remove(popup)
+        popup.detruire()
+        self.ajouter()
 
 
 if __name__ == "__main__":
