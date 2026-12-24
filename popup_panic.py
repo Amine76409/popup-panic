@@ -23,7 +23,6 @@ Lancer :  python popup_panic.py
 Projet perso / portfolio cyber — démonstration d'automatisation d'interface.
 """
 
-import math
 import random
 import time
 import tkinter as tk
@@ -31,7 +30,8 @@ import tkinter as tk
 from panneau import Panneau
 from popup import Popup
 from rapport import afficher_console
-from reglages import FLEE_DISTANCE, FPS, MAX_POPUPS, SPAWN_MS
+from reglages import FPS, GRANDE, MAX_POPUPS, PETITE
+from scenes import SCENES
 from sortie import Sortie
 
 
@@ -45,11 +45,14 @@ class PopupApp:
         self.sh = self.root.winfo_screenheight()
 
         print("[DEMO] Popup Panic lancé — ceci est une démonstration sans danger.")
+        self.souris = (0, 0)
         self.panneau = Panneau(self)
         self.t = time.perf_counter()
         self.images = 0
+        self.numero = -1
+        self.suivante()
+        self.root.bind_all("<space>", lambda e: self.suivante())
         self.tick()
-        self.spawn()
         self.root.mainloop()
 
     # ---------- Sortie ----------
@@ -61,7 +64,11 @@ class PopupApp:
         debut = time.perf_counter()
         dt = min(debut - self.t, 0.05)
         self.t = debut
-        self.bouger(dt)
+        self.souris = self.root.winfo_pointerxy()
+        self.scene.age += dt
+        self.scene.bouger(dt)
+        if self.scene.age > self.scene.duree:
+            self.suivante()
         for i, popup in enumerate(self.popups):
             popup.grandir(dt)
             popup.placer()
@@ -71,31 +78,16 @@ class PopupApp:
         self.images += 1
         if self.images % 30 == 0:
             self.panneau.au_dessus()
-            self.panneau.ecrire(f"Pop-up : {len(self.popups)} / {MAX_POPUPS} maximum")
+            self.panneau.ecrire(f"Pop-up : {len(self.popups)} / {MAX_POPUPS} maximum\nScène : {self.scene.nom} (Espace = suivante)")
         passe = time.perf_counter() - debut
         self.root.after(max(1, round((1 / FPS - passe) * 1000)), self.tick)
 
-    def bouger(self, dt):
-        """Les pop-up glissent, et rebondissent sur les bords de l'écran."""
-        sx, sy = self.root.winfo_pointerxy()
+    def suivante(self):
+        """Passe à la scène suivante."""
+        self.numero = (self.numero + 1) % len(SCENES)
+        self.scene = SCENES[self.numero](self)
         for p in self.popups:
-            # La souris repousse les pop-up, comme deux aimants
-            dx, dy = p.x - sx, p.y - sy
-            distance = math.hypot(dx, dy) or 1
-            if distance < FLEE_DISTANCE:
-                force = (1 - distance / FLEE_DISTANCE) * 9000 * dt
-                p.vx += dx / distance * force
-                p.vy += dy / distance * force
-            p.x += p.vx * dt
-            p.y += p.vy * dt
-            if not p.w / 2 < p.x < self.sw - p.w / 2:
-                p.x = min(max(p.x, p.w / 2), self.sw - p.w / 2)
-                p.vx = -p.vx
-            if not p.h / 2 < p.y < self.sh - p.h / 2:
-                p.y = min(max(p.y, p.h / 2), self.sh - p.h / 2)
-                p.vy = -p.vy
-            p.vx *= 1 - 1.5 * dt
-            p.vy *= 1 - 1.5 * dt
+            p.but_w, p.but_h = PETITE if self.scene.petites else GRANDE
 
     def quit(self):
         self.sortie.arreter()
@@ -103,15 +95,6 @@ class PopupApp:
         self.root.destroy()
 
     # ---------- Les pop-up ----------
-    def spawn(self):
-        """Double le nombre de pop-up à chaque tour, jusqu'au maximum."""
-        current = len(self.popups)
-        target = min(MAX_POPUPS, max(1, current * 2))    # 1, 2, 4, 8, 16... plafonné
-        for _ in range(target - current):
-            self.ajouter()
-        if len(self.popups) < MAX_POPUPS:
-            self.root.after(SPAWN_MS, self.spawn)
-
     def ajouter(self):
         """La seule façon de créer une pop-up : le maximum est vérifié ici."""
         if len(self.popups) < MAX_POPUPS:
