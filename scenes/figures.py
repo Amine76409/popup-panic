@@ -54,3 +54,14 @@ class Coeur(Figure):
         battement = 1 + 0.16 * math.exp(-((t * 1.2) % 1) * 5)
         k = self.rayon / 15.5 * battement
         return self.milieu[0] + x * k * 1.25, self.milieu[1] - y * k
+
+
+class Galaxie(Figure):
+    """Une spirale à trois bras."""
+    nom = "Galaxie"
+
+    def point(self, i, n, t):
+        r = ((i + 1) / n) ** 0.6
+        a = i % 3 * 2 * math.pi / 3 + r * 4 - t * (1.6 - r)
+        return (self.milieu[0] + math.cos(a) * r * self.rayon * 1.9,
+                self.milieu[1] + math.sin(a) * r * self.rayon * 1.1)
