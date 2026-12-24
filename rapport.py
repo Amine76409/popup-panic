@@ -2,6 +2,8 @@
 
 import tkinter as tk
 
+from quiz import Quiz
+
 CONSEILS = [
     "n'exécute jamais un fichier dont tu ne connais pas la source",
     "méfie-toi des .exe et .py reçus par mail ou téléchargés",
@@ -67,6 +69,7 @@ class Rapport:
         self.ligne("Un simple fichier peut envahir ton écran. Un vrai virus, lui, ne te laisserait aucune sortie.", DOUX)
         for conseil in CONSEILS:
             self.ligne(f"•  {conseil[0].upper()}{conseil[1:]}.")
+        self.bouton("Faire le quiz cyber (6 questions)", lambda: Quiz(self))
         self.bouton("Fermer", self.fermer, "#33415c")
 
     def fermer(self):
