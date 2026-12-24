@@ -81,11 +81,26 @@ class Radar(Contenu):
         toile.create_text(w * 0.72, h * 0.75, text=f"{random.randint(1, 999)} px", fill=CLAIR, font=("Consolas", 9))
 
 
+class Compte(Contenu):
+    """Un compte à rebours qui finit en BOUH."""
+
+    def grand(self, toile, w, h, age):
+        reste = 10 - age % 13
+        if reste < 0:
+            fond = ROUGE if int(age * 8) % 2 else "#120000"
+            toile.create_rectangle(0, 0, w, h, fill=fond, width=0)
+            toile.create_text(w / 2, h / 2, text="BOUH !", fill="white", font=("Consolas", 26, "bold"))
+        else:
+            toile.create_text(w / 2, h * 0.2, text="Cette fenêtre va faire peur dans", fill=CLAIR, font=("Consolas", 9))
+            toile.create_text(w / 2, h * 0.6, text=f"{reste:04.1f}", fill=ROUGE, font=("Consolas", 30, "bold"))
+
+
 CONTENUS = [
     Contenu,
     Chargement,
     Terminal,
     Radar,
+    Compte,
 ]
 
 
