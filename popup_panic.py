@@ -26,16 +26,8 @@ Projet perso / portfolio cyber — démonstration d'automatisation d'interface.
 import random
 import tkinter as tk
 
-# La librairie keyboard écoute le clavier au niveau du système entier.
-# (C'est la même technique qu'un keylogger : ici on s'en sert seulement
-#  pour détecter le mot de passe de sortie.)
-try:
-    import keyboard
-    HAS_KEYBOARD = True
-except ImportError:
-    HAS_KEYBOARD = False
-
-from reglages import FLEE_DISTANCE, LINES, MAX_POPUPS, SECRET_CODE, SPAWN_MS, TITLES
+from reglages import FLEE_DISTANCE, LINES, MAX_POPUPS, SPAWN_MS, TITLES
+from sortie import Sortie
 
 
 class PopupApp:
@@ -43,43 +35,25 @@ class PopupApp:
         self.root = tk.Tk()
         self.root.withdraw()                 # fenêtre chef d'orchestre, cachée
         self.popups = []
-        self.typed = ""
-        self.global_typed = ""
-
-        # --- Sorties de secours ---
-        self.root.bind_all("<Key>", self.on_key)        # mot de passe (fenêtre active)
-        if HAS_KEYBOARD:
-            keyboard.on_press(self.on_global_key)        # mot de passe partout
-            print(f"[INFO] tape '{SECRET_CODE}' n'importe où pour arrêter.")
-        else:
-            # Pas de keyboard : on garde Échap en secours pour ne jamais rester bloqué
-            self.root.bind_all("<Escape>", lambda e: self.quit())
-            print(f"[INFO] tape '{SECRET_CODE}' (fenêtre active) ou Échap pour arrêter.")
-
+        self.sortie = Sortie(self.root)
         self.sw = self.root.winfo_screenwidth()
         self.sh = self.root.winfo_screenheight()
 
         print("[DEMO] Popup Panic lancé — ceci est une démonstration sans danger.")
+        self.surveiller()
         self.spawn()
         self.root.mainloop()
 
-    # ---------- Sorties ----------
-    def on_key(self, event):
-        self.typed = (self.typed + event.char)[-len(SECRET_CODE):]
-        if self.typed.lower() == SECRET_CODE:
+    # ---------- Sortie ----------
+    def surveiller(self):
+        """Regarde 20 fois par seconde si on a tapé le mot de passe."""
+        if self.sortie.demandee:
             self.quit()
-
-    def on_global_key(self, event):
-        """Tourne dans un autre thread : on renvoie l'arrêt vers tkinter avec after()."""
-        name = getattr(event, "name", "") or ""
-        if len(name) == 1:
-            self.global_typed = (self.global_typed + name)[-len(SECRET_CODE):]
-            if self.global_typed.lower() == SECRET_CODE:
-                self.root.after(0, self.quit)
+        else:
+            self.root.after(50, self.surveiller)
 
     def quit(self):
-        if HAS_KEYBOARD:
-            keyboard.unhook_all()
+        self.sortie.arreter()
         # Message pédagogique de fin
         print("\n" + "=" * 55)
         print("  FIN DE LA DÉMO — ce que tu viens de voir :")
