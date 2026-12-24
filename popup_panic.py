@@ -26,6 +26,7 @@ Projet perso / portfolio cyber — démonstration d'automatisation d'interface.
 import random
 import tkinter as tk
 
+from rapport import afficher_console
 from reglages import FLEE_DISTANCE, LINES, MAX_POPUPS, SPAWN_MS, TITLES
 from sortie import Sortie
 
@@ -54,16 +55,7 @@ class PopupApp:
 
     def quit(self):
         self.sortie.arreter()
-        # Message pédagogique de fin
-        print("\n" + "=" * 55)
-        print("  FIN DE LA DÉMO — ce que tu viens de voir :")
-        print("  - un simple fichier .py peut envahir ton écran ;")
-        print("  - un VRAI malware, lui, ne te laisserait AUCUNE sortie.")
-        print("  Comment se protéger :")
-        print("  - n'exécute jamais un fichier dont tu ne connais pas la source ;")
-        print("  - méfie-toi des .exe/.py reçus par mail ou téléchargés ;")
-        print("  - garde un antivirus et des sauvegardes à jour.")
-        print("=" * 55)
+        afficher_console()
         self.root.destroy()
 
     # ---------- Les pop-up ----------
