@@ -61,3 +61,36 @@ class Serpent(Scene):
         for i, p in enumerate(self.app.popups[1:], 1):
             x, y = self.traces[min(i * 5, len(self.traces) - 1)]
             self.viser(p, x, y, dt, force=160)
+
+
+class Avalanche(Scene):
+    """La gravité s'allume : tout tombe et s'empile. La souris fait des trous."""
+    nom = "Avalanche"
+    petites = True
+    duree = 10
+
+    def commencer(self):
+        for p in self.app.popups:
+            p.vx, p.vy = random.uniform(-250, 250), random.uniform(-900, 0)
+
+    def bouger(self, dt):
+        popups = self.app.popups
+        for p in popups:
+            p.vy += 1500 * dt
+            self.fuir(p, dt, force=16000)
+            self.glisser(p, dt, frein=0.8, rebond=0.45)
+        # Deux fenêtres ne peuvent pas être au même endroit : on les sépare
+        for i, a in enumerate(popups):
+            for b in popups[i + 1:]:
+                dx, dy = b.x - a.x, b.y - a.y
+                px, py = (a.w + b.w) / 2 - abs(dx), (a.h + b.h) / 2 - abs(dy)
+                if px <= 0 or py <= 0:
+                    continue
+                if px < py:
+                    pousse = math.copysign(px / 2, dx)
+                    a.x, b.x = a.x - pousse, b.x + pousse
+                    a.vx, b.vx = b.vx * 0.5, a.vx * 0.5
+                else:
+                    pousse = math.copysign(py / 2, dy)
+                    a.y, b.y = a.y - pousse, b.y + pousse
+                    a.vy, b.vy = b.vy * 0.5, a.vy * 0.5
