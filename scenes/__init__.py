@@ -3,6 +3,7 @@
 from scenes.chaos import Invasion, Rebonds, Serpent, Avalanche, Explosion
 from scenes.figures import Cercle, Vague, Coeur, Galaxie, MotDePasse
 from scenes.volumes import Sphere, ADN
+from scenes.jeu import Chasse
 
 SCENES = [
     Invasion,
@@ -17,4 +18,5 @@ SCENES = [
     Avalanche,
     MotDePasse,
     Explosion,
+    Chasse,
 ]

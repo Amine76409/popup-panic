@@ -23,6 +23,15 @@ class Scene:
     def bouger(self, dt):
         """Appelé à chaque image."""
 
+    def toucher(self, popup):
+        """On a cliqué dans une pop-up, ou sur sa croix."""
+        self.app.enlever(popup)
+        self.app.ajouter()                       # une autre arrive à sa place
+
+    def info(self):
+        """Le texte du panneau."""
+        return "Espace = scène suivante"
+
     # ----- Des outils pour les scènes -----
     def viser(self, p, x, y, dt, force=40):
         """Attire une pop-up vers un point, comme un ressort qui ne rebondit pas."""

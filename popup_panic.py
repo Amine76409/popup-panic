@@ -50,6 +50,7 @@ class PopupApp:
         self.t = time.perf_counter()
         self.images = 0
         self.numero = -1
+        self.detruites = 0        # pop-up détruites pendant le jeu
         self.suivante()
         self.root.bind_all("<space>", lambda e: self.suivante())
         self.tick()
@@ -78,13 +79,16 @@ class PopupApp:
         self.images += 1
         if self.images % 30 == 0:
             self.panneau.au_dessus()
-            self.panneau.ecrire(f"Pop-up : {len(self.popups)} / {MAX_POPUPS} maximum\nScène : {self.scene.nom} (Espace = suivante)")
+            self.panneau.ecrire(f"Pop-up : {len(self.popups)} / {MAX_POPUPS} maximum\n{self.scene.nom}\n{self.scene.info()}")
         passe = time.perf_counter() - debut
         self.root.after(max(1, round((1 / FPS - passe) * 1000)), self.tick)
 
     def suivante(self):
         """Passe à la scène suivante."""
-        self.numero = (self.numero + 1) % len(SCENES)
+        self.numero += 1
+        if self.numero >= len(SCENES):
+            self.sortie.demander()               # le spectacle est fini
+            return
         self.scene = SCENES[self.numero](self)
         for p in self.popups:
             p.but_w, p.but_h = PETITE if self.scene.petites else GRANDE
@@ -100,10 +104,10 @@ class PopupApp:
         if len(self.popups) < MAX_POPUPS:
             self.popups.append(Popup(self, random.uniform(150, self.sw - 150), random.uniform(80, self.sh - 80)))
 
-    def fermee(self, popup):
-        self.popups.remove(popup)
-        popup.detruire()
-        self.ajouter()
+    def enlever(self, popup):
+        if popup in self.popups:
+            self.popups.remove(popup)
+            popup.detruire()
 
 
 if __name__ == "__main__":

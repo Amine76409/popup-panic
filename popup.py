@@ -44,12 +44,14 @@ class Popup:
         self.contenu.dessiner(self.toile, self.w - 4, self.h - 24, t)
 
     def croix(self):
-        """On a voulu la fermer : une autre arrive à sa place."""
-        self.app.fermee(self)
+        """On a voulu la fermer : la scène décide de ce qui se passe."""
+        self.app.scene.toucher(self)
 
     def clic(self):
         """Un clic dedans : elle prend le clavier, pour que le mot de passe marche."""
         self.win.focus_force()
+        if self.app.scene.nom.startswith("À TOI"):
+            self.croix()
 
     def grandir(self, dt):
         """La taille change en douceur."""
