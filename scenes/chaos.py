@@ -94,3 +94,25 @@ class Avalanche(Scene):
                     pousse = math.copysign(py / 2, dy)
                     a.y, b.y = a.y - pousse, b.y + pousse
                     a.vy, b.vy = b.vy * 0.5, a.vy * 0.5
+
+
+class Explosion(Scene):
+    """Tout se rassemble au centre, tremble... et explose."""
+    nom = "Explosion"
+    duree = 7
+
+    def commencer(self):
+        self.explose = False
+
+    def bouger(self, dt):
+        for p in self.app.popups:
+            if self.age < 2.5:
+                tremble = self.age * 14
+                self.viser(p, self.milieu[0] + random.uniform(-tremble, tremble),
+                           self.milieu[1] + random.uniform(-tremble, tremble), dt)
+            else:
+                if not self.explose:
+                    a, v = random.uniform(0, 2 * math.pi), random.uniform(1500, 3800)
+                    p.vx, p.vy = math.cos(a) * v, math.sin(a) * v
+                self.glisser(p, dt, frein=0.9, rebond=0.8)
+        self.explose = self.age >= 2.5
