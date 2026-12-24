@@ -95,6 +95,29 @@ class Compte(Contenu):
             toile.create_text(w / 2, h * 0.6, text=f"{reste:04.1f}", fill=ROUGE, font=("Consolas", 30, "bold"))
 
 
+class Boss(Contenu):
+    """La mère de toutes les pop-up. Elle a une barre de vie."""
+
+    def __init__(self, scene):
+        super().__init__()
+        self.scene = scene
+        self.depart = scene.vie
+
+    def dessiner(self, toile, w, h, t):
+        vie = self.scene.vie / self.depart
+        toile.create_rectangle(10, 8, w - 10, 20, outline=ROUGE)
+        toile.create_rectangle(10, 8, 10 + (w - 20) * vie, 20, fill="#59ff8a" if vie > 0.4 else ROUGE, width=0)
+        # Deux yeux et une bouche qui tremble quand elle a mal
+        e, tremble = min(w, h) / 9, (1 - vie) * 5 * math.sin(t * 40)
+        for cote in (-1, 1):
+            x, y = w / 2 + cote * e * 2.2 + tremble, h * 0.42
+            toile.create_oval(x - e, y - e, x + e, y + e, fill="white", width=0)
+            toile.create_oval(x - e / 2, y - e / 2, x + e / 2, y + e / 2, fill="black", width=0)
+            toile.create_line(x - e, y - e * (1.6 + 0.6 * cote), x + e, y - e * (1.6 - 0.6 * cote), fill=ROUGE, width=5)
+        points = [(w / 2 + (k - 4) * e * 0.8, h * 0.78 + (e * 0.4 if k % 2 else -e * 0.4)) for k in range(9)]
+        toile.create_line(*[v for p in points for v in p], fill=ROUGE, width=4)
+
+
 CONTENUS = [
     Contenu,
     Chargement,

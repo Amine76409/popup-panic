@@ -50,6 +50,8 @@ class PopupApp:
         self.t = time.perf_counter()
         self.images = 0
         self.numero = -1
+        self.score = 0
+        self.gagne = False
         self.detruites = 0        # pop-up détruites pendant le jeu
         self.suivante()
         self.root.bind_all("<space>", lambda e: self.suivante())
