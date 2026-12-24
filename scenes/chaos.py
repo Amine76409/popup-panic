@@ -37,3 +37,27 @@ class Rebonds(Scene):
     def bouger(self, dt):
         for p in self.app.popups:
             self.glisser(p, dt, frein=0)
+
+
+class Serpent(Scene):
+    """Un serpent qui poursuit la souris."""
+    nom = "Serpent"
+    petites = True
+    duree = 11
+
+    def commencer(self):
+        self.traces = []
+
+    def bouger(self, dt):
+        # La tête suit la souris en faisant des zigzags
+        tete = self.app.popups[0]
+        sx, sy = self.app.souris
+        a = math.atan2(sy - tete.y, sx - tete.x) + math.sin(self.age * 5) * 0.9
+        tete.x += math.cos(a) * 520 * dt
+        tete.y += math.sin(a) * 520 * dt
+        self.traces.insert(0, (tete.x, tete.y))
+        del self.traces[900:]
+        # Le corps passe exactement là où la tête est passée
+        for i, p in enumerate(self.app.popups[1:], 1):
+            x, y = self.traces[min(i * 5, len(self.traces) - 1)]
+            self.viser(p, x, y, dt, force=160)
