@@ -41,9 +41,25 @@ class Chargement(Contenu):
         toile.create_text(w / 2, h * 0.83, text=f"{p * 100:.0f} %", fill=CLAIR, font=("Consolas", 10))
 
 
+class Terminal(Contenu):
+    """Un faux terminal. Tout est inventé : rien n'est lu sur le PC."""
+    LIGNES = ["> connexion au frigo... OK", "> vol des cookies (au chocolat)", "> scan: devoirs_finis.txt",
+              "  fichier introuvable", "> pirater(la_lune)", "  erreur: trop loin", "> chat.exe a mangé la souris",
+              "> accès refusé, accès accordé,", "  accès... on sait plus", "> ping maman : 1 ms"]
+
+    def grand(self, toile, w, h, age):
+        lettres = int(age * 28) % 900
+        texte = "\n".join(self.LIGNES)
+        texte = (texte + "\n" + texte + "\n" + texte)[: 60 + lettres]
+        visibles = texte.split("\n")[-max(1, int(h / 15)):]
+        curseur = "█" if int(age * 3) % 2 else ""
+        toile.create_text(8, 4, anchor="nw", text="\n".join(visibles) + curseur, fill="#59ff8a", font=("Consolas", 9))
+
+
 CONTENUS = [
     Contenu,
     Chargement,
+    Terminal,
 ]
 
 
