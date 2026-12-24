@@ -27,6 +27,7 @@ import random
 import time
 import tkinter as tk
 
+from options import lire_options
 from panneau import Panneau
 from popup import Popup
 from rapport import Rapport, afficher_console
@@ -37,7 +38,8 @@ from sortie import Sortie
 
 
 class PopupApp:
-    def __init__(self):
+    def __init__(self, options):
+        self.limite = min(options.max, MAX_POPUPS)       # jamais plus que le maximum
         self.root = tk.Tk()
         self.root.withdraw()                 # fenêtre chef d'orchestre, cachée
         self.popups = []
@@ -50,13 +52,17 @@ class PopupApp:
         self.panneau = Panneau(self)
         self.t = self.depart = time.perf_counter()
         self.images = 0
-        self.sons = Sons()
+        self.sons = Sons(not options.silence)
         self.numero = -1
         self.rapport = None
         self.creees = self.maximum = 0
         self.score = 0
         self.gagne = False
         self.detruites = 0        # pop-up détruites pendant le jeu
+        if options.jeu:
+            self.numero = len(SCENES) - 2
+            for _ in range(self.limite):
+                self.ajouter()
         self.suivante()
         self.root.bind_all("<space>", lambda e: self.suivante())
         self.tick()
@@ -87,7 +93,7 @@ class PopupApp:
         self.images += 1
         if self.images % 30 == 0:
             self.panneau.au_dessus()
-            self.panneau.ecrire(f"Pop-up : {len(self.popups)} / {MAX_POPUPS} maximum\n{self.scene.nom}\n{self.scene.info()}")
+            self.panneau.ecrire(f"Pop-up : {len(self.popups)} / {self.limite} maximum\n{self.scene.nom}\n{self.scene.info()}")
         passe = time.perf_counter() - debut
         self.root.after(max(1, round((1 / FPS - passe) * 1000)), self.tick)
 
@@ -116,7 +122,7 @@ class PopupApp:
     # ---------- Les pop-up ----------
     def ajouter(self):
         """La seule façon de créer une pop-up : le maximum est vérifié ici."""
-        if len(self.popups) < MAX_POPUPS:
+        if len(self.popups) < self.limite:
             self.popups.append(Popup(self, random.uniform(150, self.sw - 150), random.uniform(80, self.sh - 80)))
             self.creees += 1
             self.maximum = max(self.maximum, len(self.popups))
@@ -128,4 +134,4 @@ class PopupApp:
 
 
 if __name__ == "__main__":
-    PopupApp()
+    PopupApp(lire_options())
