@@ -1,0 +1,13 @@
+"""Tous les réglages de la démo, au même endroit."""
+
+MAX_POPUPS = 50          # SÉCURITÉ : jamais plus de pop-up que ça
+SPAWN_MS = 350           # vitesse à laquelle le nombre double
+FLEE_DISTANCE = 70       # distance (pixels) à laquelle la pop-up fuit la souris
+SECRET_CODE = "stop"     # mot de passe à taper pour tout fermer
+
+TITLES = ["⚠ SYSTEM ALERT", "ACCESS DENIED", "VIRUS DETECTED", "WARNING.exe",
+          "C:\\> HACKED", "ERROR 0xDEAD", "root@localhost", "DO NOT CLOSE"]
+LINES = ["Unauthorized access detected...", "Encrypting files... 13%",
+         "Your cursor is mine now.", "Tracking location...",
+         "Connection established.", "lol tu peux pas me fermer",
+         "Downloading more popups...", "Access to webcam... (non lol)"]
