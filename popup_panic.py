@@ -30,7 +30,7 @@ import tkinter as tk
 from panneau import Panneau
 from popup import Popup
 from rapport import afficher_console
-from reglages import FPS, GRANDE, MAX_POPUPS, PETITE
+from reglages import DUREE_MAX, FPS, GRANDE, MAX_POPUPS, PETITE
 from scenes import SCENES
 from sons import Sons
 from sortie import Sortie
@@ -48,7 +48,7 @@ class PopupApp:
         print("[DEMO] Popup Panic lancé — ceci est une démonstration sans danger.")
         self.souris = (0, 0)
         self.panneau = Panneau(self)
-        self.t = time.perf_counter()
+        self.t = self.depart = time.perf_counter()
         self.images = 0
         self.sons = Sons()
         self.numero = -1
@@ -63,6 +63,8 @@ class PopupApp:
     # ---------- Sortie ----------
     def tick(self):
         """Le cœur du programme : 60 fois par seconde."""
+        if time.perf_counter() - self.depart > DUREE_MAX:
+            self.sortie.demander()
         if self.sortie.demandee:
             self.quit()
             return

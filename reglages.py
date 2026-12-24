@@ -1,6 +1,7 @@
 """Tous les réglages de la démo, au même endroit."""
 
 FPS = 60                 # images par seconde
+DUREE_MAX = 240          # SÉCURITÉ : la démo s'arrête toute seule après ce temps (secondes)
 MAX_POPUPS = 50          # SÉCURITÉ : jamais plus de pop-up que ça
 SPAWN_MS = 350           # vitesse à laquelle le nombre double
 GRANDE = (270, 130)      # taille normale d'une pop-up
