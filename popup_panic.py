@@ -28,6 +28,7 @@ import random
 import time
 import tkinter as tk
 
+from panneau import Panneau
 from popup import Popup
 from rapport import afficher_console
 from reglages import FLEE_DISTANCE, FPS, MAX_POPUPS, SPAWN_MS
@@ -44,6 +45,7 @@ class PopupApp:
         self.sh = self.root.winfo_screenheight()
 
         print("[DEMO] Popup Panic lancé — ceci est une démonstration sans danger.")
+        self.panneau = Panneau(self)
         self.t = time.perf_counter()
         self.images = 0
         self.tick()
@@ -67,6 +69,9 @@ class PopupApp:
             if (self.images + i) % 8 == 0:
                 popup.dessiner(debut)
         self.images += 1
+        if self.images % 30 == 0:
+            self.panneau.au_dessus()
+            self.panneau.ecrire(f"Pop-up : {len(self.popups)} / {MAX_POPUPS} maximum")
         passe = time.perf_counter() - debut
         self.root.after(max(1, round((1 / FPS - passe) * 1000)), self.tick)
 
