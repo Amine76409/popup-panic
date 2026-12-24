@@ -29,7 +29,7 @@ import tkinter as tk
 
 from panneau import Panneau
 from popup import Popup
-from rapport import afficher_console
+from rapport import Rapport, afficher_console
 from reglages import DUREE_MAX, FPS, GRANDE, MAX_POPUPS, PETITE
 from scenes import SCENES
 from sons import Sons
@@ -52,6 +52,8 @@ class PopupApp:
         self.images = 0
         self.sons = Sons()
         self.numero = -1
+        self.rapport = None
+        self.creees = self.maximum = 0
         self.score = 0
         self.gagne = False
         self.detruites = 0        # pop-up détruites pendant le jeu
@@ -103,13 +105,21 @@ class PopupApp:
     def quit(self):
         self.sortie.arreter()
         afficher_console()
-        self.root.destroy()
+        duree = time.perf_counter() - self.depart
+        for popup in self.popups:
+            popup.detruire()
+        self.popups = []
+        self.panneau.win.destroy()
+        self.root.unbind_all("<space>")
+        self.rapport = Rapport(self, duree)
 
     # ---------- Les pop-up ----------
     def ajouter(self):
         """La seule façon de créer une pop-up : le maximum est vérifié ici."""
         if len(self.popups) < MAX_POPUPS:
             self.popups.append(Popup(self, random.uniform(150, self.sw - 150), random.uniform(80, self.sh - 80)))
+            self.creees += 1
+            self.maximum = max(self.maximum, len(self.popups))
 
     def enlever(self, popup):
         if popup in self.popups:
