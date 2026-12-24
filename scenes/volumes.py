@@ -41,3 +41,14 @@ class Sphere(Volume):
         x, z = math.cos(a) * r, math.sin(a) * r
         penche = 0.45
         return x, y * math.cos(penche) - z * math.sin(penche), y * math.sin(penche) + z * math.cos(penche)
+
+
+class ADN(Volume):
+    """Une double hélice."""
+    nom = "ADN"
+
+    def point3d(self, i, n, t):
+        brin = i % 2
+        x = ((i // 2) / max(1, (n - 1) // 2) - 0.5) * 2.5
+        a = x * 2.6 + t * 1.8 + brin * math.pi
+        return x, math.sin(a) * 0.62, math.cos(a) * 0.62

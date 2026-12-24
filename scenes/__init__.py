@@ -2,7 +2,7 @@
 
 from scenes.chaos import Invasion, Rebonds
 from scenes.figures import Cercle, Vague, Coeur, Galaxie
-from scenes.volumes import Sphere
+from scenes.volumes import Sphere, ADN
 
 SCENES = [
     Invasion,
@@ -12,4 +12,5 @@ SCENES = [
     Coeur,
     Galaxie,
     Sphere,
+    ADN,
 ]
